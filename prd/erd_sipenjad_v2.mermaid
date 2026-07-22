@@ -1,0 +1,203 @@
+erDiagram
+    JENJANG ||--o{ PROGRAM_STUDI : "jenjang"
+    PROGRAM_STUDI ||--o{ USER_PROGRAM_STUDI : "dikelola"
+    USERS ||--o{ USER_PROGRAM_STUDI : "mengelola (banyak)"
+    PROGRAM_STUDI ||--o{ GEDUNG : "pemilik"
+    PROGRAM_STUDI ||--o{ RUANGAN : "pemilik"
+    PROGRAM_STUDI ||--o{ DOSEN : "asal"
+    PROGRAM_STUDI ||--o{ MATA_KULIAH : "menawarkan"
+    PROGRAM_STUDI ||--o{ KELAS : "memiliki banyak"
+    PROGRAM_STUDI ||--o{ VERSI_JADWAL : "per prodi"
+
+    TAHUN_AKADEMIK ||--o{ SEMESTER : "punya"
+    SEMESTER ||--o{ BLOK : "2+ blok"
+    BLOK ||--o{ MATA_KULIAH : "ditawarkan"
+    BLOK ||--o{ KELAS : "aktif"
+    BLOK ||--o{ VERSI_JADWAL : "dijadwalkan"
+    BLOK ||--o{ SESI_JADWAL : "berisi"
+
+    GEDUNG ||--o{ RUANGAN : "berisi"
+    SPESIALISASI_LAB ||--o{ RUANGAN : "spesialisasi"
+    SPESIALISASI_LAB ||--o{ MATA_KULIAH : "kebutuhan lab"
+    LABORAN ||--o{ LABORAN_RUANGAN : "menguasai"
+    RUANGAN ||--o{ LABORAN_RUANGAN : "ditangani"
+    DOSEN ||--o{ KETIDAKTERSEDIAAN_DOSEN : "tak tersedia"
+    LABORAN ||--o{ KETIDAKTERSEDIAAN_LABORAN : "tak tersedia"
+
+    DOSEN ||--o{ MATRIKS_KOMPETENSI : "kompeten"
+    MATA_KULIAH ||--o{ MATRIKS_KOMPETENSI : "diampu"
+
+    USERS ||--o{ VERSI_JADWAL : "dibuat oleh"
+    VERSI_JADWAL ||--o{ SESI_JADWAL : "memuat"
+    MATA_KULIAH ||--o{ SESI_JADWAL : "dijadwalkan"
+    KELAS ||--o{ SESI_JADWAL : "mengikuti"
+    DOSEN ||--o{ SESI_JADWAL : "mengajar"
+    LABORAN ||--o{ SESI_JADWAL : "mendampingi"
+    RUANGAN ||--o{ SESI_JADWAL : "dipakai"
+
+    JENJANG {
+        bigint id PK
+        string kode UK
+        string nama
+        smallint urutan
+    }
+    SPESIALISASI_LAB {
+        bigint id PK
+        string kode UK
+        string nama
+    }
+    PROGRAM_STUDI {
+        bigint id PK
+        string kode UK
+        bigint jenjang_id FK
+    }
+    USERS {
+        bigint id PK
+        string email UK
+        enum role "admin, kaprodi, validator"
+    }
+    USER_PROGRAM_STUDI {
+        bigint id PK
+        bigint user_id FK
+        bigint program_studi_id FK
+    }
+    TAHUN_AKADEMIK {
+        bigint id PK
+        string tahun UK
+        bool is_aktif
+    }
+    SEMESTER {
+        bigint id PK
+        bigint tahun_akademik_id FK
+        enum jenis "GANJIL, GENAP, ANTARA"
+    }
+    BLOK {
+        bigint id PK
+        bigint semester_id FK
+        tinyint nomor "numerik"
+        bool is_aktif
+    }
+    GEDUNG {
+        bigint id PK
+        string kode UK
+        bigint program_studi_id FK
+        bool is_eksklusif
+    }
+    RUANGAN {
+        bigint id PK
+        string kode UK
+        bigint gedung_id FK
+        enum tipe "KELAS, LAB"
+        int kapasitas
+        bigint spesialisasi_lab_id FK
+        bigint program_studi_id FK
+        bool is_eksklusif
+    }
+    DOSEN {
+        bigint id PK
+        string nidn UK
+        bigint program_studi_id FK
+        int beban_sks_maks
+    }
+    LABORAN {
+        bigint id PK
+        string nama
+    }
+    LABORAN_RUANGAN {
+        bigint id PK
+        bigint laboran_id FK
+        bigint ruangan_id FK
+    }
+    MATA_KULIAH {
+        bigint id PK
+        string kode UK
+        bigint program_studi_id FK
+        bigint blok_id FK
+        tinyint semester_tingkat "numerik"
+        tinyint sks
+        enum tipe "TEORI, PRAKTIKUM"
+        bool punya_komponen_praktikum
+        tinyint jumlah_pertemuan
+        bigint butuh_lab_spesialisasi_id FK
+        int durasi_menit
+    }
+    KELAS {
+        bigint id PK
+        bigint program_studi_id FK
+        bigint blok_id FK
+        tinyint tingkat "numerik"
+        string paralel
+        string kode "unik per prodi+blok"
+        int jumlah_mahasiswa
+    }
+    MATRIKS_KOMPETENSI {
+        bigint id PK
+        bigint dosen_id FK
+        bigint mata_kuliah_id FK
+        tinyint prioritas
+    }
+    ATURAN_WAKTU {
+        bigint id PK
+        enum hari UK "SENIN..MINGGU"
+        time jam_buka
+        time jam_tutup
+    }
+    BLOKIR_WAKTU {
+        bigint id PK
+        enum hari
+        time jam_mulai
+        time jam_selesai
+    }
+    ATURAN_DURASI {
+        bigint id PK
+        enum tipe UK
+        int menit_per_sks
+    }
+    KETIDAKTERSEDIAAN_DOSEN {
+        bigint id PK
+        bigint dosen_id FK
+        enum hari
+        time jam_mulai
+        time jam_selesai
+    }
+    KETIDAKTERSEDIAAN_LABORAN {
+        bigint id PK
+        bigint laboran_id FK
+        enum hari
+        time jam_mulai
+        time jam_selesai
+    }
+    PENGATURAN_DOKUMEN {
+        bigint id PK
+        char lock_singleton UK "= X"
+        json baris_kop
+        string nama_ttd
+        string nip_ttd
+    }
+    PENGATURAN_BOBOT {
+        bigint id PK
+        string kode_constraint UK
+        int bobot
+    }
+    VERSI_JADWAL {
+        bigint id PK
+        bigint blok_id FK
+        bigint program_studi_id FK "nullable=global"
+        enum status "DRAFT, TERVALIDASI, TERBIT"
+        bigint dibuat_oleh FK
+    }
+    SESI_JADWAL {
+        bigint id PK
+        bigint versi_jadwal_id FK
+        bigint mata_kuliah_id FK
+        enum komponen "TEORI, PRAKTIKUM"
+        bigint kelas_id FK
+        bigint dosen_id FK
+        bigint laboran_id FK
+        bigint ruangan_id FK
+        enum hari
+        time jam_mulai
+        time jam_selesai
+        tinyint pertemuan_ke
+        bool is_locked
+    }

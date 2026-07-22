@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+}
+
+@layer components {
+    /* Scrollbar tipis untuk sidebar */
+    .sidebar-scroll::-webkit-scrollbar {
+        width: 4px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.25);
+        border-radius: 2px;
+    }
+}
+
+/* ── Page transition (driven by Inertia router events in app.js) ── */
+@keyframes sipenjad-page-in {
+    0%   { opacity: 0; transform: translateY(14px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+#app[data-entering] {
+    animation: sipenjad-page-in 0.38s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+#app[data-leaving] {
+    opacity: 0.3;
+    transform: translateY(6px);
+    transition: opacity 0.14s ease-out, transform 0.14s ease-out;
+    pointer-events: none;
+}
